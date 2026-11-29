@@ -123,7 +123,9 @@ impl<'a> Painter<'a> {
     }
 
     pub fn fill_rect(&mut self, x: f64, y: f64, w: f64, h: f64, c: Color) {
-        self.f.fill_rectangle(self.pt(x, y), Size::new(self.len(w), self.len(h)), c);
+        // als Pfad, damit auch Drehungen (Disc) richtig umgesetzt werden
+        let p = Path::rectangle(self.pt(x, y), Size::new(self.len(w), self.len(h)));
+        self.f.fill(&p, c);
     }
 
     pub fn fill_rrect(&mut self, x: f64, y: f64, w: f64, h: f64, r: f64, c: Color) {

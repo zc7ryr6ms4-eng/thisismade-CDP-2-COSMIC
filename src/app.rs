@@ -1836,7 +1836,8 @@ impl App {
         let Some(st) = self.selftest.as_ref() else { return };
         let (stage, t0) = (st.stage, st.t0);
         match stage {
-            1 if t - t0 > 1.5 => {
+            // warten, bis wirklich gespielt wird (Fensteraufbau kann dauern), höchstens 15 s
+            1 if t - t0 > 15.0 || (self.engine.state() == PlayState::Playing && self.engine.position() > 1_000_000_000) => {
                 let p = self.engine.position();
                 self.set_varispeed(130, true);
                 self.cue_set(0);
