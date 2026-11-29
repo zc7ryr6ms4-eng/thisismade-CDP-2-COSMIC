@@ -56,9 +56,16 @@ jobs:
           kill %1 || true
       - name: Selbsttest unter X11 (Xvfb)
         run: |
-          HOME="$RUNNER_TEMP/home-x" WAYLAND_DISPLAY= TMPLAYER_SELFTEST_HELP=1 \
+          cat > "$RUNNER_TEMP/x11test.sh" <<'SH'
+          ./target/release/thisismade-cdp-2-cosmic &
+          P=$!
+          sleep 3.5
+          import -window root "$PWD/screenshot-ci-xroot.png" || true
+          wait $P
+          SH
+          HOME="$RUNNER_TEMP/home-x" WAYLAND_DISPLAY= \
           TMPLAYER_SELFTEST="$RUNNER_TEMP/tone.wav" TMPLAYER_SCREENSHOT="$PWD/screenshot-ci-x11.png" \
-            timeout 120 dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" ./target/release/thisismade-cdp-2-cosmic
+            timeout 120 dbus-run-session -- xvfb-run -a -s "-screen 0 1200x700x24" bash "$RUNNER_TEMP/x11test.sh"
       - name: Screenshot ins Log (Base64)
         if: always()
         run: |
