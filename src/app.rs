@@ -2279,10 +2279,6 @@ impl App {
                     self.flash_key("enter");
                     self.enter();
                 }
-                Named::Space => {
-                    self.flash_key("play");
-                    self.play_pause();
-                }
                 Named::Escape => {
                     self.flash_key("stop");
                     self.stop();

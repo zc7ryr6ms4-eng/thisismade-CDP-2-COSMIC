@@ -54,7 +54,7 @@ pub fn key_binds() -> HashMap<KeyBind, MenuAct> {
     bind(vec![], ch("d"), MenuAct::OpenCd);
     bind(vec![], ch("j"), MenuAct::Eject);
     bind(vec![Modifier::Ctrl], ch("q"), MenuAct::Quit);
-    bind(vec![], Key::Named(Named::Space), MenuAct::PlayPause);
+    bind(vec![], ch(" "), MenuAct::PlayPause);
     bind(vec![], Key::Named(Named::Escape), MenuAct::Stop);
     bind(vec![], ch("b"), MenuAct::Prev);
     bind(vec![], ch("n"), MenuAct::Next);
