@@ -1872,6 +1872,15 @@ impl App {
                     st.stage = 3;
                     st.t0 = t;
                 }
+                if std::env::var_os("TMPLAYER_SELFTEST_HELP").is_some() {
+                    self.show_context(Ctx::Help);
+                } else if let Some(id) = self.core.main_window_id() {
+                    self.task(window::screenshot(id).map(|s| action::app(Message::Shot(Arc::new(s)))));
+                }
+            }
+            3 if std::env::var_os("TMPLAYER_SELFTEST_HELP").is_some() && t - t0 > 1.0 && t - t0 < 7.0 => {
+                // Hilfe ist offen → jetzt Bildschirmfoto
+                std::env::remove_var("TMPLAYER_SELFTEST_HELP");
                 if let Some(id) = self.core.main_window_id() {
                     self.task(window::screenshot(id).map(|s| action::app(Message::Shot(Arc::new(s)))));
                 }
