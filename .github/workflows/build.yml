@@ -31,7 +31,7 @@ jobs:
           sudo apt-get install -y clang pkg-config libxkbcommon-dev libwayland-dev libexpat1-dev \
             libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
-            xvfb dbus-x11 weston mesa-vulkan-drivers fonts-inter fonts-open-sans fonts-noto-core desktop-file-utils appstream imagemagick x11-apps
+            xvfb dbus-x11 weston mesa-vulkan-drivers fonts-inter fonts-open-sans fonts-noto-core desktop-file-utils appstream
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Kompilieren
@@ -45,27 +45,19 @@ jobs:
       - name: Testton erzeugen
         run: python3 tests/make_tone.py "$RUNNER_TEMP/tone.wav"
       - name: Selbsttest unter Wayland (Weston headless)
-        continue-on-error: true
         run: |
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg" && mkdir -p -m 700 "$XDG_RUNTIME_DIR"
           weston --backend=headless --socket=wayland-cdp --width=1600 --height=1000 &
           for i in $(seq 1 50); do [ -S "$XDG_RUNTIME_DIR/wayland-cdp" ] && break; sleep 0.2; done
-          WAYLAND_DISPLAY=wayland-cdp HOME="$RUNNER_TEMP/home-w" TMPLAYER_NO_MENU=1 \
+          WAYLAND_DISPLAY=wayland-cdp HOME="$RUNNER_TEMP/home-w" \
           TMPLAYER_SELFTEST="$RUNNER_TEMP/tone.wav" TMPLAYER_SCREENSHOT="$PWD/screenshot-ci-wayland.png" \
             timeout 120 dbus-run-session -- ./target/release/thisismade-cdp-2-cosmic
           kill %1 || true
       - name: Selbsttest unter X11 (Xvfb)
         run: |
-          cat > "$RUNNER_TEMP/x11test.sh" <<'SH'
-          ./target/release/thisismade-cdp-2-cosmic &
-          P=$!
-          sleep 3.5
-          xwd -root -silent -out "$RUNNER_TEMP/root.xwd" && convert "xwd:$RUNNER_TEMP/root.xwd" "$PWD/screenshot-ci-xroot.png" || true
-          wait $P
-          SH
           HOME="$RUNNER_TEMP/home-x" WAYLAND_DISPLAY= \
           TMPLAYER_SELFTEST="$RUNNER_TEMP/tone.wav" TMPLAYER_SCREENSHOT="$PWD/screenshot-ci-x11.png" \
-            timeout 120 dbus-run-session -- xvfb-run -a -s "-screen 0 1200x700x24" bash "$RUNNER_TEMP/x11test.sh"
+            timeout 120 dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" ./target/release/thisismade-cdp-2-cosmic
       - name: Screenshot ins Log (Base64)
         if: always()
         run: |

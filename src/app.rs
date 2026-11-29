@@ -550,9 +550,6 @@ impl Application for App {
     }
 
     fn header_start(&self) -> Vec<Element<'_, Message>> {
-        if std::env::var_os("TMPLAYER_NO_MENU").is_some() {
-            return vec![];
-        }
         vec![menu::menu_bar(
             &self.key_binds,
             MenuState {
@@ -1869,13 +1866,6 @@ impl App {
                     "file": self.selftest.as_ref().map(|s| s.path.clone()),
                 });
                 println!("SELFTEST {} {}", if ok { "OK" } else { "FAILED" }, res);
-                println!(
-                    "HEADER show={} title={:?} template={} content_container={}",
-                    self.core.window.show_headerbar,
-                    self.core.window.header_title,
-                    self.core.window.use_template,
-                    self.core.window.content_container
-                );
                 EXIT_CODE.store(if ok { 0 } else { 1 }, Ordering::SeqCst);
                 if let Some(st) = self.selftest.as_mut() {
                     st.ok = ok;
