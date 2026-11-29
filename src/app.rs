@@ -648,7 +648,7 @@ impl Application for App {
                     self.save_settings();
                 }
                 self.engine.unload();
-                let _ = self.inhibit_tx.send(false);
+                std::process::exit(0);
             }
             Message::Noop => {}
         }
@@ -1823,8 +1823,7 @@ impl App {
                 self.save_settings();
             }
             self.engine.unload();
-            let _ = self.inhibit_tx.send(false);
-            self.task(cosmic::iced::exit());
+            std::process::exit(0);
         }
         self.selftest_tick(t);
     }
@@ -1908,7 +1907,8 @@ impl App {
             st.stage = 4;
         }
         self.engine.unload();
-        self.task(cosmic::iced::exit());
+        // direkt beenden (wie cosmic-player): kein Abbau von GPU/Wayland-Objekten nötig
+        std::process::exit(EXIT_CODE.load(Ordering::SeqCst));
     }
 
     // ------------------------------------------------------------ Menü und MPRIS
