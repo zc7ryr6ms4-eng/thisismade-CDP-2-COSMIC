@@ -50,7 +50,7 @@ jobs:
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg" && mkdir -p -m 700 "$XDG_RUNTIME_DIR"
           weston --backend=headless --socket=wayland-cdp --width=1600 --height=1000 &
           for i in $(seq 1 50); do [ -S "$XDG_RUNTIME_DIR/wayland-cdp" ] && break; sleep 0.2; done
-          WAYLAND_DISPLAY=wayland-cdp HOME="$RUNNER_TEMP/home-w" \
+          WAYLAND_DISPLAY=wayland-cdp HOME="$RUNNER_TEMP/home-w" TMPLAYER_NO_MENU=1 \
           TMPLAYER_SELFTEST="$RUNNER_TEMP/tone.wav" TMPLAYER_SCREENSHOT="$PWD/screenshot-ci-wayland.png" \
             timeout 120 dbus-run-session -- ./target/release/thisismade-cdp-2-cosmic
           kill %1 || true
