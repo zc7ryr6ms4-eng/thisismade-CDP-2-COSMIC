@@ -92,10 +92,6 @@ impl<'a> Painter<'a> {
         Path::rounded_rectangle(self.pt(x, y), Size::new(self.len(w), self.len(h)), self.len(r).into())
     }
 
-    pub fn rect_path(&self, x: f64, y: f64, w: f64, h: f64) -> Path {
-        Path::rectangle(self.pt(x, y), Size::new(self.len(w), self.len(h)))
-    }
-
     pub fn poly_path(&self, pts: &[(f64, f64)]) -> Path {
         Path::new(|b| {
             for (i, (x, y)) in pts.iter().enumerate() {
@@ -108,10 +104,6 @@ impl<'a> Painter<'a> {
             }
             b.close();
         })
-    }
-
-    pub fn fill(&mut self, p: &Path, c: Color) {
-        self.f.fill(p, c);
     }
 
     pub fn stroke(&mut self, p: &Path, color: Rgb, w: f64) {

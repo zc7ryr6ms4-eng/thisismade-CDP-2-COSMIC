@@ -58,6 +58,10 @@ jobs:
           HOME="$RUNNER_TEMP/home-x" WAYLAND_DISPLAY= \
           TMPLAYER_SELFTEST="$RUNNER_TEMP/tone.wav" TMPLAYER_SCREENSHOT="$PWD/screenshot-ci-x11.png" \
             timeout 120 dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" ./target/release/thisismade-cdp-2-cosmic
+      - name: Screenshot ins Log (Base64)
+        if: always()
+        run: |
+          for f in screenshot-ci-*.png; do [ -f "$f" ] && { echo "B64BEGIN $f"; base64 -w0 "$f"; echo; echo "B64END"; }; done
       - name: .deb bauen
         run: REBUILD=0 bash build-deb.sh
       - name: Installation testen
