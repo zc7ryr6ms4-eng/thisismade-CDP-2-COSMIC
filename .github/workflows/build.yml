@@ -1,0 +1,105 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release mit diesem Tag veröffentlichen, z. B. v1.0.0 (leer = nur bauen)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  build:
+    name: Bauen + Selbsttest (Ubuntu 24.04 = Basis von Pop!_OS 24.04)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abhängigkeiten
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang pkg-config libxkbcommon-dev libwayland-dev libexpat1-dev \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+            xvfb dbus-x11 weston mesa-vulkan-drivers fonts-inter desktop-file-utils appstream
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Kompilieren
+        run: cargo build --release
+      - name: Unit-Tests
+        run: cargo test --release
+      - name: Metadaten prüfen
+        run: |
+          desktop-file-validate data/io.github.thisismade.cdp2cosmic.desktop
+          appstreamcli validate --no-net --pedantic data/io.github.thisismade.cdp2cosmic.metainfo.xml || true
+      - name: Testton erzeugen
+        run: python3 tests/make_tone.py "$RUNNER_TEMP/tone.wav"
+      - name: Selbsttest unter Wayland (Weston headless)
+        run: |
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg" && mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+          weston --backend=headless --socket=wayland-cdp --width=1600 --height=1000 &
+          for i in $(seq 1 50); do [ -S "$XDG_RUNTIME_DIR/wayland-cdp" ] && break; sleep 0.2; done
+          WAYLAND_DISPLAY=wayland-cdp HOME="$RUNNER_TEMP/home-w" \
+          TMPLAYER_SELFTEST="$RUNNER_TEMP/tone.wav" TMPLAYER_SCREENSHOT="$PWD/screenshot-ci-wayland.png" \
+            timeout 120 dbus-run-session -- ./target/release/thisismade-cdp-2-cosmic
+          kill %1 || true
+      - name: Selbsttest unter X11 (Xvfb)
+        run: |
+          HOME="$RUNNER_TEMP/home-x" WAYLAND_DISPLAY= \
+          TMPLAYER_SELFTEST="$RUNNER_TEMP/tone.wav" TMPLAYER_SCREENSHOT="$PWD/screenshot-ci-x11.png" \
+            timeout 120 dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" ./target/release/thisismade-cdp-2-cosmic
+      - name: .deb bauen
+        run: REBUILD=0 bash build-deb.sh
+      - name: Installation testen
+        run: |
+          sudo apt-get install -y ./dist/*.deb
+          thisismade-cdp-2-cosmic --version
+          HOME="$RUNNER_TEMP/home-i" WAYLAND_DISPLAY= \
+          TMPLAYER_SELFTEST="$RUNNER_TEMP/tone.wav" TMPLAYER_SCREENSHOT="$RUNNER_TEMP/s.png" \
+            timeout 120 dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" thisismade-cdp-2-cosmic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot
+          path: screenshot-ci-*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lock
+          path: Cargo.lock
+
+  release:
+    name: GitHub-Release
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+    needs: [build]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Release veröffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: thisismade CDP-2 COSMIC ${{ inputs.release_tag || github.ref_name }}
+          make_latest: true
+          body_path: RELEASE_NOTES.md
+          fail_on_unmatched_files: false
+          files: |
+            artifacts/deb/*.deb
+            install.sh

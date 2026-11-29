@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=thisismade CDP-2 COSMIC
+GenericName=Musikplayer
+GenericName[en]=Music Player
+Comment=CD-Deck-Musikplayer mit Tempo, Key Lock, Memory-Cues und Shuttle
+Comment[en]=CD deck music player with tempo, key lock, memory cues and shuttle
+Exec=thisismade-cdp-2-cosmic %U
+Icon=io.github.thisismade.cdp2cosmic
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;cd;player;tempo;varispeed;musik;audio;mp3;flac;cosmic;
+StartupNotify=true
+StartupWMClass=io.github.thisismade.cdp2cosmic
+SingleMainWindow=true
+MimeType=audio/mpeg;audio/flac;audio/x-flac;audio/ogg;audio/x-vorbis+ogg;audio/opus;audio/x-opus+ogg;audio/x-wav;audio/wav;audio/aac;audio/mp4;audio/x-m4a;audio/x-aiff;audio/x-ms-wma;audio/x-ape;audio/x-wavpack;audio/x-matroska;audio/x-mpegurl;x-content/audio-cdda;
+Actions=OpenCD;
+
+[Desktop Action OpenCD]
+Name=Audio-CD abspielen
+Name[en]=Play audio CD
+Exec=thisismade-cdp-2-cosmic cdda://

@@ -1,0 +1,46 @@
+[package]
+name = "thisismade-cdp-2-cosmic"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.90"
+license = "BSD-3-Clause"
+description = "thisismade CDP-2 COSMIC – CD-Deck-Musikplayer für den COSMIC-Desktop (Rust, libcosmic, GStreamer)"
+repository = "https://github.com/zc7ryr6ms4-eng/thisismade-CDP-2-COSMIC"
+publish = false
+
+[[bin]]
+name = "thisismade-cdp-2-cosmic"
+path = "src/main.rs"
+
+[dependencies]
+gst = { package = "gstreamer", version = "0.25" }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp", "gif"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "sync", "time"] }
+url = "2"
+# Mediensteuerung (Panel-Applet, Medientasten, Sperrbildschirm)
+mpris-server = { version = "0.10", features = ["tokio"] }
+# Ruhezustand verhindern über das XDG-Inhibit-Portal (gleiche Version wie libcosmic)
+ashpd = { version = "0.14", default-features = false, features = ["inhibit", "tokio"] }
+
+# libcosmic auf dem Stand von COSMIC Epoch 1.12.0 (gleicher Commit wie cosmic-player epoch-1.12.0)
+[dependencies.libcosmic]
+git = "https://github.com/pop-os/libcosmic.git"
+rev = "be7937d5c2495d002311709d0e68c3f8f845265a"
+default-features = false
+features = [
+    "about",
+    "advanced-shaping",
+    "multi-window",
+    "tokio",
+    "wayland",
+    "wgpu",
+    "winit",
+    "x11",
+    "xdg-portal",
+]
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true

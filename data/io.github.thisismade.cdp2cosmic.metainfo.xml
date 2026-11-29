@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.thisismade.cdp2cosmic</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>thisismade CDP-2 COSMIC</name>
+  <summary>CD deck music player for the COSMIC desktop</summary>
+  <summary xml:lang="de">CD-Deck-Musikplayer für den COSMIC-Desktop</summary>
+  <description>
+    <p>A music player for COSMIC that works like a professional CD deck: a spinning disc you can scratch,
+    a red LED display with level meter, tempo fader with key lock, three memory cues, shuttle search,
+    direct track entry, repeat and shuffle. Plays folders, files, playlists and audio CDs.
+    Built with libcosmic, integrates with the COSMIC media applet via MPRIS.</p>
+    <p xml:lang="de">Ein Musikplayer für COSMIC, der wie ein professionelles CD-Deck funktioniert: drehende Disc
+    zum Scratchen, rotes LED-Display mit Pegelanzeige, Tempo-Fader mit Key Lock, drei Memory-Cues, Shuttle-Suchlauf,
+    direkte Titelwahl, Wiederholen und Zufall. Spielt Ordner, Dateien, Playlists und Audio-CDs.
+    Gebaut mit libcosmic, verbunden mit dem COSMIC-Medien-Applet über MPRIS.</p>
+  </description>
+  <launchable type="desktop-id">io.github.thisismade.cdp2cosmic.desktop</launchable>
+  <url type="homepage">https://github.com/zc7ryr6ms4-eng/thisismade-CDP-2-COSMIC</url>
+  <provides>
+    <binary>thisismade-cdp-2-cosmic</binary>
+  </provides>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/zc7ryr6ms4-eng/thisismade-CDP-2-COSMIC/main/data/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-11-29"/>
+  </releases>
+</component>
